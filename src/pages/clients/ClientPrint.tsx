@@ -21,7 +21,7 @@ export default function ClientPrint() {
     async function load() {
       try {
         const [c, p, pass, comp, wrk, rem, st] = await Promise.all([
-          supabase.from('clients').select('*, categories!clients_category_id_fkey(name), staff_profiles!clients_assigned_to_staff_fkey(full_name)').eq('id', id!).maybeSingle(),
+          supabase.from('clients').select('*, categories!clients_category_id_fkey(name), staff_profiles!clients_assigned_to_fkey(full_name)').eq('id', id!).maybeSingle(),
           supabase.from('personal_details').select('*').eq('client_id', id!).maybeSingle(),
           supabase.from('passport_details').select('*').eq('client_id', id!).maybeSingle(),
           supabase.from('company_details').select('*').eq('client_id', id!).maybeSingle(),

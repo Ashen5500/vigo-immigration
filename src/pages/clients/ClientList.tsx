@@ -27,13 +27,16 @@ export default function ClientList() {
     setLoading(true);
     let q = supabase
       .from('clients')
-      .select('*, personal_details(*), categories!clients_category_id_fkey(name), staff_profiles!clients_assigned_to_staff_fkey(full_name)')
+      .select('*, personal_details(*), categories!clients_category_id_fkey(name), staff_profiles!clients_assigned_to_fkey(full_name)')
       .order('created_at', { ascending: false });
 
     if (statusFilter) q = q.eq('status', statusFilter);
     if (categoryFilter) q = q.eq('category_id', categoryFilter);
 
-    const { data } = await q;
+    const { data, error } = await q;
+    if (error) {
+      console.error('Error loading clients:', error);
+    }
     let result = data ?? [];
 
     if (search.trim()) {
