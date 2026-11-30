@@ -1,21 +1,31 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { Category, StaffProfile, UserRole } from '../../lib/types';
+import { getEmailConfig, saveEmailConfig, sendEmail, EmailConfig } from '../../lib/email';
 import {
   Plus, Trash2, Settings as SettingsIcon, Check, X,
-  ShieldCheck, UserCheck, AlertCircle, Clock
+  ShieldCheck, UserCheck, AlertCircle, Clock, Mail, Send, ExternalLink, Key
 } from 'lucide-react';
 
 export default function SettingsPage() {
   const { profile } = useAuth();
+  const [searchParams] = useSearchParams();
   const [categories, setCategories] = useState<Category[]>([]);
   const [staff, setStaff] = useState<StaffProfile[]>([]);
   const [newCategory, setNewCategory] = useState('');
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'categories' | 'staff'>('categories');
+  const [activeTab, setActiveTab] = useState<'categories' | 'staff' | 'email'>(
+    searchParams.get('tab') === 'email' ? 'email' : 'categories'
+  );
   const [savingCat, setSavingCat] = useState(false);
   const [actionMsg, setActionMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const [emailForm, setEmailForm] = useState<EmailConfig>(getEmailConfig());
+  const [testEmail, setTestEmail] = useState('');
+  const [sendingTest, setSendingTest] = useState(false);
+  const [testResult, setTestResult] = useState<{ success: boolean; msg: string } | null>(null);
 
   const isSuperAdmin = profile?.role === 'super_admin';
   const isAdminOrSuper = isSuperAdmin || profile?.role === 'admin';
@@ -128,6 +138,37 @@ export default function SettingsPage() {
     }
   }
 
+  function handleSaveEmailConfig(e: React.FormEvent) {
+    e.preventDefault();
+    saveEmailConfig(emailForm);
+    showFeedback('success', 'Email & Webmail SMTP settings saved successfully!');
+  }
+
+  async function handleSendTest() {
+    if (!testEmail.trim()) {
+      setTestResult({ success: false, msg: 'Please enter an email address to receive the test.' });
+      return;
+    }
+    setSendingTest(true);
+    setTestResult(null);
+    saveEmailConfig(emailForm);
+
+    const res = await sendEmail({
+      toEmail: testEmail.trim(),
+      toName: 'Test Recipient',
+      subject: 'Test Email from Vigo Immigration',
+      message: 'This is a test message confirming that your cPanel Webmail SMTP bridge via info@vigoimmigration.lk is working properly!',
+      clientRegNo: 'TEST-001',
+    });
+
+    setSendingTest(false);
+    if (res.success) {
+      setTestResult({ success: true, msg: `Test email successfully sent to ${testEmail}!` });
+    } else {
+      setTestResult({ success: false, msg: `Delivery failed: ${res.error}` });
+    }
+  }
+
   const pendingStaff = staff.filter(s => s.status === 'pending');
   const activeStaff = staff.filter(s => s.status !== 'pending');
 
@@ -197,6 +238,15 @@ export default function SettingsPage() {
             </span>
           )}
         </button>
+
+        <button
+          onClick={() => setActiveTab('email')}
+          className={`px-5 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            activeTab === 'email' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+          }`}
+        >
+          <Mail className="w-4 h-4" /> Webmail SMTP
+        </button>
       </div>
 
       {/* Categories */}
@@ -240,6 +290,189 @@ export default function SettingsPage() {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Email / Webmail SMTP Settings */}
+      {activeTab === 'email' && (
+        <div className="space-y-6">
+          <form onSubmit={handleSaveEmailConfig} className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="font-semibold text-slate-800 flex items-center gap-2">
+                  <Mail className="w-5 h-5 text-blue-600" /> Webmail SMTP & EmailJS Bridge Settings
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Connects this web app to your cPanel Webmail (<code className="text-blue-600 font-mono">info@vigoimmigration.lk</code>) via EmailJS.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Sender Email Address
+                </label>
+                <input
+                  type="email"
+                  value={emailForm.senderEmail}
+                  onChange={e => setEmailForm(prev => ({ ...prev, senderEmail: e.target.value }))}
+                  required
+                  placeholder="info@vigoimmigration.lk"
+                  className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-slate-800"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Sender Display Name
+                </label>
+                <input
+                  type="text"
+                  value={emailForm.senderName}
+                  onChange={e => setEmailForm(prev => ({ ...prev, senderName: e.target.value }))}
+                  required
+                  placeholder="Vigo Immigration"
+                  className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800"
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-slate-100 pt-4 mb-4">
+              <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">EmailJS Bridge Credentials</h3>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Service ID
+                  </label>
+                  <input
+                    type="text"
+                    value={emailForm.serviceId}
+                    onChange={e => setEmailForm(prev => ({ ...prev, serviceId: e.target.value }))}
+                    placeholder="e.g. service_xxxxxxx"
+                    required
+                    className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-slate-800"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">From EmailJS &gt; Email Services</p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Template ID
+                  </label>
+                  <input
+                    type="text"
+                    value={emailForm.templateId}
+                    onChange={e => setEmailForm(prev => ({ ...prev, templateId: e.target.value }))}
+                    placeholder="e.g. template_xxxxxxx"
+                    required
+                    className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-slate-800"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">From EmailJS &gt; Email Templates</p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Public Key
+                  </label>
+                  <input
+                    type="text"
+                    value={emailForm.publicKey}
+                    onChange={e => setEmailForm(prev => ({ ...prev, publicKey: e.target.value }))}
+                    placeholder="e.g. xxxxxxxxxxxxxxxx"
+                    required
+                    className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-slate-800"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">From EmailJS &gt; Account &gt; General</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-slate-100">
+              <button
+                type="submit"
+                className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
+              >
+                Save Email Settings
+              </button>
+            </div>
+          </form>
+
+          {/* Test Email Section */}
+          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+            <h3 className="font-semibold text-slate-800 text-sm mb-1 flex items-center gap-2">
+              <Send className="w-4 h-4 text-emerald-600" /> Send Test Email
+            </h3>
+            <p className="text-xs text-slate-500 mb-4">
+              Send a real test email through your webmail connection to verify delivery.
+            </p>
+
+            {testResult && (
+              <div className={`mb-4 p-3 rounded-lg text-xs font-medium ${
+                testResult.success
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                  : 'bg-rose-50 text-rose-800 border border-rose-200'
+              }`}>
+                {testResult.msg}
+              </div>
+            )}
+
+            <div className="flex gap-3">
+              <input
+                type="email"
+                value={testEmail}
+                onChange={e => setTestEmail(e.target.value)}
+                placeholder="Enter your personal email (e.g. ashenperera550@gmail.com)"
+                className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-slate-800"
+              />
+              <button
+                type="button"
+                onClick={handleSendTest}
+                disabled={sendingTest || !testEmail.trim()}
+                className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 disabled:bg-slate-300 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
+              >
+                {sendingTest ? <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> : <Send className="w-3.5 h-3.5" />}
+                {sendingTest ? 'Sending...' : 'Send Test'}
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Setup Instructions */}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-6">
+            <h3 className="font-semibold text-slate-900 text-sm mb-3 flex items-center gap-2">
+              <Key className="w-4 h-4 text-blue-600" /> How to Set Up Your Free EmailJS Bridge (Takes 3 Minutes)
+            </h3>
+            <ol className="list-decimal list-inside space-y-2.5 text-xs text-slate-700 leading-relaxed">
+              <li>
+                Go to <a href="https://www.emailjs.com/" target="_blank" rel="noreferrer" className="text-blue-600 font-semibold underline inline-flex items-center gap-0.5">EmailJS.com <ExternalLink className="w-3 h-3" /></a> and create a free account.
+              </li>
+              <li>
+                In the dashboard, navigate to <strong>Email Services</strong> &gt; click <strong>Add New Service</strong> &gt; select <strong>Custom SMTP</strong>.
+                <div className="mt-1 ml-4 p-2.5 bg-white border border-slate-200 rounded-lg text-slate-600 space-y-1 font-mono text-[11px]">
+                  <div>• SMTP Server: <strong className="text-slate-800">mail.vigoimmigration.lk</strong></div>
+                  <div>• Port: <strong className="text-slate-800">465</strong> (SSL)</div>
+                  <div>• Username: <strong className="text-slate-800">info@vigoimmigration.lk</strong></div>
+                  <div>• Password: <span className="text-slate-400">(your webmail password)</span></div>
+                </div>
+                Copy the generated <strong>Service ID</strong>.
+              </li>
+              <li>
+                Go to <strong>Email Templates</strong> &gt; click <strong>Create New Template</strong>:
+                <div className="mt-1 ml-4 p-2.5 bg-white border border-slate-200 rounded-lg text-slate-600 space-y-1 font-mono text-[11px]">
+                  <div>• To Email: <code className="text-blue-600">{'{{to_email}}'}</code></div>
+                  <div>• Subject: <code className="text-blue-600">{'{{subject}}'}</code></div>
+                  <div>• Content: <code className="text-blue-600">{'{{message}}'}</code></div>
+                </div>
+                Save and copy the <strong>Template ID</strong>.
+              </li>
+              <li>
+                Go to <strong>Account</strong> &gt; <strong>General</strong> &gt; copy your <strong>Public Key</strong>.
+              </li>
+              <li>
+                Paste your <strong>Service ID</strong>, <strong>Template ID</strong>, and <strong>Public Key</strong> into the fields above and click <strong>Save Email Settings</strong>.
+              </li>
+            </ol>
           </div>
         </div>
       )}
