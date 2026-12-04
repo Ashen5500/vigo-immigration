@@ -49,6 +49,10 @@ export default function EmailCompose() {
     });
   }
 
+  function insertVar(token: string) {
+    setBody(prev => (prev ? `${prev}${token}` : token));
+  }
+
   async function handleSend() {
     if (selectedClients.size === 0) { setError('Select at least one recipient.'); return; }
     if (!subject.trim()) { setError('Subject is required.'); return; }
@@ -126,7 +130,6 @@ export default function EmailCompose() {
       }
     }
 
-    // Persist logs in database
     if (logEntries.length > 0) {
       await supabase.from('email_logs').insert(logEntries);
     }
@@ -151,22 +154,24 @@ export default function EmailCompose() {
   const selectedList = clients.filter(c => selectedClients.has(c.id));
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="p-5 sm:p-7 max-w-5xl mx-auto">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Email</h1>
-          <p className="text-slate-500 text-sm mt-0.5">Send emails to clients from {emailConfig.senderEmail || 'info@vigoimmigration.lk'}</p>
+          <h1 className="font-display text-2xl font-bold text-slate-900">Client Email</h1>
+          <p className="text-slate-500 text-sm mt-0.5">
+            Send verified emails directly from <span className="font-mono text-slate-700 font-medium">{emailConfig.senderEmail || 'info@vigoimmigration.lk'}</span>
+          </p>
         </div>
         <Link
           to="/settings?tab=email"
-          className="flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-blue-600 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#071B36] bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-card transition-colors"
         >
           <Settings className="w-3.5 h-3.5" /> Configure SMTP
         </Link>
       </div>
 
       {!configured && (
-        <div className="mb-6 bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start justify-between gap-3 shadow-sm">
+        <div className="mb-6 bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start justify-between gap-3 shadow-card">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
@@ -178,7 +183,7 @@ export default function EmailCompose() {
           </div>
           <Link
             to="/settings?tab=email"
-            className="flex-shrink-0 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+            className="flex-shrink-0 vigo-btn-gold text-xs px-3.5 py-1.5"
           >
             Configure Now
           </Link>
@@ -188,21 +193,21 @@ export default function EmailCompose() {
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Compose */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-              <h2 className="font-semibold text-slate-800">Compose Email</h2>
+          <div className="vigo-card p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-5 border-b border-slate-100 pb-3.5">
+              <h2 className="font-display font-semibold text-slate-900">Compose Message</h2>
               <div className="text-xs text-slate-500 flex items-center gap-1.5">
-                <span className="font-medium text-slate-700">From:</span>
-                <span className="font-mono text-slate-800">{emailConfig.senderEmail || 'info@vigoimmigration.lk'}</span>
+                <span className="font-medium text-slate-500">From:</span>
+                <span className="font-mono text-slate-800 font-medium">{emailConfig.senderEmail || 'info@vigoimmigration.lk'}</span>
                 <span className="bg-emerald-50 text-emerald-700 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-emerald-200">
                   Webmail
                 </span>
               </div>
             </div>
 
-            {error && <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3">{error}</div>}
+            {error && <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl px-4 py-3">{error}</div>}
             {success && (
-              <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded-lg px-4 py-3 flex items-center gap-2">
+              <div className="mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded-xl px-4 py-3 flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
                 <span>{success}</span>
               </div>
@@ -210,41 +215,43 @@ export default function EmailCompose() {
 
             {/* Recipients */}
             <div className="mb-4">
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">Recipients ({selectedList.length} selected)</label>
-              <div className="border border-slate-200 rounded-lg p-3 min-h-[44px]">
-                <div className="flex flex-wrap gap-2 mb-2">
-                  {selectedList.map(c => {
-                    const pd = (c as any).personal_details;
-                    const name = pd ? `${pd.first_name} ${pd.last_name}` : c.reg_no;
-                    return (
-                      <span key={c.id} className="inline-flex items-center gap-1.5 bg-blue-100 text-blue-700 text-xs font-medium px-2.5 py-1 rounded-full">
-                        {name}
-                        {pd?.email && <span className="opacity-75 font-normal">({pd.email})</span>}
-                        <button onClick={() => toggleClient(c.id)} className="hover:text-blue-900">
-                          <X className="w-3 h-3" />
-                        </button>
-                      </span>
-                    );
-                  })}
-                </div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1.5">Recipients ({selectedList.length} selected)</label>
+              <div className="border border-slate-200 rounded-xl p-3 min-h-[46px] bg-slate-50/40">
+                {selectedList.length > 0 && (
+                  <div className="flex flex-wrap gap-2 mb-2.5">
+                    {selectedList.map(c => {
+                      const pd = (c as any).personal_details;
+                      const name = pd ? `${pd.first_name} ${pd.last_name}` : c.reg_no;
+                      return (
+                        <span key={c.id} className="inline-flex items-center gap-1.5 bg-[#071B36] text-white text-xs font-medium px-2.5 py-1 rounded-full">
+                          <span>{name}</span>
+                          {pd?.email && <span className="text-amber-200/90 font-normal">({pd.email})</span>}
+                          <button onClick={() => toggleClient(c.id)} className="hover:text-[#F6C23E]">
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
                 <button
                   onClick={() => setShowClientPicker(v => !v)}
-                  className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1 font-medium"
+                  className="text-xs text-[#0E2E5C] hover:text-amber-700 flex items-center gap-1 font-semibold"
                 >
                   {showClientPicker ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  {selectedClients.size === 0 ? 'Select client recipients...' : 'Add more recipients...'}
+                  {selectedClients.size === 0 ? 'Select client recipients...' : 'Add or remove recipients...'}
                 </button>
                 {showClientPicker && (
-                  <div className="mt-2 max-h-48 overflow-y-auto border border-slate-100 rounded-lg divide-y divide-slate-50 bg-slate-50/50">
+                  <div className="mt-2.5 max-h-48 overflow-y-auto border border-slate-200/80 rounded-xl divide-y divide-slate-100 bg-white">
                     {clients.map(c => {
                       const pd = (c as any).personal_details;
                       const name = pd ? `${pd.first_name} ${pd.last_name}` : 'Unknown';
                       return (
-                        <label key={c.id} className="flex items-center gap-3 px-3 py-2 hover:bg-slate-100 cursor-pointer">
-                          <input type="checkbox" checked={selectedClients.has(c.id)} onChange={() => toggleClient(c.id)} className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-4 h-4" />
+                        <label key={c.id} className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 cursor-pointer">
+                          <input type="checkbox" checked={selectedClients.has(c.id)} onChange={() => toggleClient(c.id)} className="rounded border-slate-300 text-[#0E2E5C] focus:ring-amber-500/30 w-4 h-4" />
                           <div>
-                            <p className="text-sm font-medium text-slate-800">{name}</p>
-                            <p className="text-xs text-slate-500">{pd?.email ?? 'No email on file'} · {c.reg_no}</p>
+                            <p className="text-sm font-semibold text-slate-800">{name}</p>
+                            <p className="text-xs text-slate-500">{pd?.email ?? 'No email on file'} · <span className="font-mono">{c.reg_no}</span></p>
                           </div>
                         </label>
                       );
@@ -255,56 +262,69 @@ export default function EmailCompose() {
             </div>
 
             <div className="mb-4">
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">Subject</label>
+              <label className="block text-xs font-semibold text-slate-600 mb-1.5">Subject</label>
               <input
-                className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700"
+                className="vigo-input"
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
                 placeholder="e.g. Update on your Visa Application ({{reg_no}})"
               />
             </div>
 
-            <div className="mb-4">
-              <label className="block text-xs font-medium text-slate-500 mb-1.5">Message Body</label>
+            <div className="mb-5">
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-xs font-semibold text-slate-600">Message Body</label>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] text-slate-400">Insert:</span>
+                  {['{{first_name}}', '{{last_name}}', '{{reg_no}}'].map(tok => (
+                    <button
+                      key={tok}
+                      type="button"
+                      onClick={() => insertVar(tok)}
+                      className="text-[11px] font-mono bg-slate-100 hover:bg-amber-50 hover:text-amber-800 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200/70 transition-colors"
+                    >
+                      {tok}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <textarea
                 rows={8}
-                className="w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none text-slate-700 leading-relaxed"
+                className="vigo-input resize-none leading-relaxed"
                 value={body}
                 onChange={e => setBody(e.target.value)}
                 placeholder="Dear {{first_name}},&#10;&#10;We are writing regarding your application..."
               />
-              <p className="text-xs text-slate-400 mt-1.5">
-                Variables: <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-700">{'{{first_name}}'}</code> <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-700">{'{{last_name}}'}</code> <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-700">{'{{reg_no}}'}</code>
-              </p>
             </div>
 
             <button
               onClick={handleSend}
               disabled={sending}
-              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors shadow-sm"
+              className="vigo-btn-primary text-sm px-5 py-2.5"
             >
-              {sending ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> : <Send className="w-4 h-4" />}
+              {sending ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> : <Send className="w-4 h-4 text-[#F6C23E]" />}
               {sending ? 'Sending...' : `Send to ${selectedClients.size} recipient${selectedClients.size !== 1 ? 's' : ''}`}
             </button>
           </div>
         </div>
 
         {/* Log */}
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-          <h2 className="font-semibold text-slate-800 mb-4 flex items-center gap-2">
-            <Mail className="w-4 h-4 text-slate-500" /> Recent Email History
+        <div className="vigo-card p-5">
+          <h2 className="font-display font-semibold text-slate-900 mb-4 flex items-center gap-2">
+            <Mail className="w-4 h-4 text-[#0E2E5C]" /> Recent Email History
           </h2>
-          {logs.length === 0 && <p className="text-slate-400 text-sm text-center py-8">No emails sent yet.</p>}
+          {logs.length === 0 && <p className="text-slate-400 text-sm text-center py-10">No emails sent yet.</p>}
           <div className="space-y-3">
             {logs.map(log => {
               const cpd = (log as any).clients?.personal_details;
               const cname = cpd ? `${cpd.first_name} ${cpd.last_name}` : log.to_email;
               return (
-                <div key={log.id} className="border border-slate-100 rounded-lg p-3 hover:bg-slate-50/50 transition-colors">
+                <div key={log.id} className="border border-slate-200/70 rounded-xl p-3 hover:bg-slate-50/70 transition-colors">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-medium text-slate-800 truncate" title={log.subject}>{log.subject}</p>
-                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${log.status === 'sent' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
-                      }`}>
+                    <p className="text-sm font-semibold text-slate-800 truncate" title={log.subject}>{log.subject}</p>
+                    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full flex-shrink-0 ${
+                      log.status === 'sent' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                    }`}>
                       {log.status === 'sent' ? 'Sent' : 'Failed'}
                     </span>
                   </div>

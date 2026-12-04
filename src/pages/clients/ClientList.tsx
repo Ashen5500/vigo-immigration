@@ -3,12 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { Client, Category, StaffProfile } from '../../lib/types';
 import { STATUS_COLORS, CLIENT_STATUSES, formatDate } from '../../lib/utils';
-import { Plus, Search, Filter, X, Mail, Download, Trash2, AlertTriangle } from 'lucide-react';
+import { Plus, Search, X, Mail, Trash2, AlertTriangle, Users } from 'lucide-react';
 
 export default function ClientList() {
   const [clients, setClients] = useState<Client[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [staff, setStaff] = useState<StaffProfile[]>([]);
+  const [, setStaff] = useState<StaffProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -21,7 +21,8 @@ export default function ClientList() {
   useEffect(() => {
     supabase.from('categories').select('*').order('name').then(r => setCategories(r.data ?? []));
     supabase.from('staff_profiles').select('*').then(r => setStaff(r.data ?? []));
-  }, []);
+    void searchParams;
+  }, [searchParams]);
 
   const loadClients = useCallback(async () => {
     setLoading(true);
@@ -116,36 +117,35 @@ export default function ClientList() {
   }
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="p-5 sm:p-7 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Clients</h1>
-          <p className="text-slate-500 text-sm mt-0.5">{clients.length} record{clients.length !== 1 ? 's' : ''}</p>
+          <h1 className="font-display text-2xl font-bold text-slate-900">Client Directory</h1>
+          <p className="text-slate-500 text-sm mt-0.5">
+            Showing <strong className="text-slate-700">{clients.length}</strong> registered client record{clients.length !== 1 ? 's' : ''}
+          </p>
         </div>
-        <Link
-          to="/clients/new"
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition-colors"
-        >
-          <Plus className="w-4 h-4" /> New Client
+        <Link to="/clients/new" className="vigo-btn-primary px-4 py-2.5 text-sm">
+          <Plus className="w-4 h-4 text-[#F6C23E]" /> New Client
         </Link>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 mb-4 flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+      <div className="vigo-card p-4 mb-5 flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-52">
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Search by name, reg no., email..."
-            className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            placeholder="Search by name, reg no., or email..."
+            className="vigo-input pl-10 py-2"
           />
         </div>
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value)}
-          className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700"
+          className="vigo-input w-auto py-2"
         >
           <option value="">All Statuses</option>
           {CLIENT_STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
@@ -153,63 +153,73 @@ export default function ClientList() {
         <select
           value={categoryFilter}
           onChange={e => setCategoryFilter(e.target.value)}
-          className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700"
+          className="vigo-input w-auto py-2"
         >
           <option value="">All Categories</option>
           {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         {hasFilters && (
-          <button onClick={clearFilters} className="flex items-center gap-1 text-slate-500 hover:text-slate-700 text-sm px-2">
-            <X className="w-4 h-4" /> Clear
+          <button
+            onClick={clearFilters}
+            className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800 text-xs font-semibold px-2.5 py-2 rounded-lg hover:bg-slate-100 transition-colors"
+          >
+            <X className="w-3.5 h-3.5" /> Clear
           </button>
         )}
         {selected.size > 0 && (
           <div className="flex items-center gap-2 ml-auto">
             <button
               onClick={requestDeleteSelected}
-              className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors shadow-sm"
             >
-              <Trash2 className="w-4 h-4" /> Delete {selected.size} selected
+              <Trash2 className="w-3.5 h-3.5" /> Delete ({selected.size})
             </button>
             <Link
               to={`/email?clients=${Array.from(selected).join(',')}`}
-              className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition-colors"
+              className="vigo-btn-gold text-xs px-3.5 py-2"
             >
-              <Mail className="w-4 h-4" /> Email {selected.size} selected
+              <Mail className="w-3.5 h-3.5" /> Email ({selected.size})
             </Link>
           </div>
         )}
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="vigo-card overflow-hidden">
         {loading ? (
-          <div className="py-16 text-center text-slate-400 text-sm">Loading...</div>
+          <div className="py-16 text-center text-slate-400 text-sm">Loading client directory...</div>
         ) : clients.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="text-slate-400 text-sm">No clients found.</p>
-            {hasFilters && <button onClick={clearFilters} className="text-blue-600 text-sm mt-2 hover:underline">Clear filters</button>}
+            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <Users className="w-6 h-6" />
+            </div>
+            <p className="text-slate-600 font-medium text-sm">No clients found.</p>
+            {hasFilters && (
+              <button onClick={clearFilters} className="text-[#0E2E5C] font-semibold text-xs mt-2 hover:underline">
+                Clear active filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
-                  <th className="px-4 py-3 w-10">
+                <tr className="bg-slate-50/90 border-b border-slate-200/80 text-[11px] uppercase tracking-wider text-slate-500">
+                  <th className="px-4 py-3.5 w-10">
                     <input
                       type="checkbox"
                       checked={selected.size === clients.length && clients.length > 0}
                       onChange={toggleAll}
-                      className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      className="rounded border-slate-300 text-[#0E2E5C] focus:ring-amber-500/30"
                     />
                   </th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-600">Reg No.</th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-600">Client Name</th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-600">Category</th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-600">Status</th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-600">Assigned To</th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-600">Date</th>
-                  <th className="px-4 py-3 text-left font-medium text-slate-600">Actions</th>
+                  <th className="px-4 py-3.5 text-left font-semibold">Reg No.</th>
+                  <th className="px-4 py-3.5 text-left font-semibold">Client</th>
+                  <th className="px-4 py-3.5 text-left font-semibold">Category</th>
+                  <th className="px-4 py-3.5 text-left font-semibold">Status</th>
+                  <th className="px-4 py-3.5 text-left font-semibold">Assigned To</th>
+                  <th className="px-4 py-3.5 text-left font-semibold">Date</th>
+                  <th className="px-4 py-3.5 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -218,40 +228,52 @@ export default function ClientList() {
                   const name = pd ? `${pd.first_name} ${pd.last_name}` : '—';
                   const sp = client.staff_profiles as any;
                   return (
-                    <tr key={client.id} className="hover:bg-slate-50 transition-colors">
+                    <tr key={client.id} className="hover:bg-slate-50/80 transition-colors group">
                       <td className="px-4 py-3.5">
                         <input
                           type="checkbox"
                           checked={selected.has(client.id)}
                           onChange={() => toggleSelect(client.id)}
-                          className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                          className="rounded border-slate-300 text-[#0E2E5C] focus:ring-amber-500/30"
                         />
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="font-mono text-xs bg-slate-100 text-slate-700 px-2 py-1 rounded">{client.reg_no}</span>
+                        <span className="font-mono text-xs bg-slate-100 text-slate-700 font-medium px-2.5 py-1 rounded-lg border border-slate-200/60">
+                          {client.reg_no}
+                        </span>
                       </td>
                       <td className="px-4 py-3.5">
-                        <Link to={`/clients/${client.id}`} className="font-medium text-slate-800 hover:text-blue-600 transition-colors">
-                          {name}
-                        </Link>
-                        {pd?.email && <p className="text-xs text-slate-400 mt-0.5">{pd.email}</p>}
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#071B36] to-[#153E75] text-white flex items-center justify-center text-xs font-bold flex-shrink-0">
+                            {name !== '—' ? name.charAt(0).toUpperCase() : 'C'}
+                          </div>
+                          <div>
+                            <Link to={`/clients/${client.id}`} className="font-semibold text-slate-800 group-hover:text-[#0E2E5C] transition-colors">
+                              {name}
+                            </Link>
+                            {pd?.email && <p className="text-xs text-slate-400 mt-0.5">{pd.email}</p>}
+                          </div>
+                        </div>
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600">{(client as any).categories?.name ?? '—'}</td>
+                      <td className="px-4 py-3.5 text-slate-600 text-xs font-medium">{(client as any).categories?.name ?? '—'}</td>
                       <td className="px-4 py-3.5">
-                        <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${STATUS_COLORS[client.status]}`}>
+                        <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${STATUS_COLORS[client.status]}`}>
                           {client.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 text-slate-600">{sp?.full_name ?? '—'}</td>
-                      <td className="px-4 py-3.5 text-slate-500">{formatDate(client.case_date)}</td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-2">
-                          <Link to={`/clients/${client.id}`} className="text-blue-600 hover:text-blue-700 text-xs font-medium">
+                      <td className="px-4 py-3.5 text-slate-600 text-xs">{sp?.full_name ?? '—'}</td>
+                      <td className="px-4 py-3.5 text-slate-500 text-xs">{formatDate(client.case_date)}</td>
+                      <td className="px-4 py-3.5 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <Link
+                            to={`/clients/${client.id}`}
+                            className="text-[#0E2E5C] hover:bg-slate-100 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors"
+                          >
                             View
                           </Link>
                           <button
                             onClick={(e) => { e.stopPropagation(); requestDeleteSingle(client); }}
-                            className="text-slate-400 hover:text-red-600 transition-colors p-1 rounded hover:bg-red-50"
+                            className="text-slate-400 hover:text-rose-600 transition-colors p-1.5 rounded-lg hover:bg-rose-50"
                             title="Delete client"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -270,23 +292,23 @@ export default function ClientList() {
       {/* Delete Confirmation Modal */}
       {confirmModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => !deleting && setConfirmModal({ open: false, ids: [], names: [] })} />
-          <div className="relative bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md mx-4 p-6 animate-in">
+          <div className="absolute inset-0 bg-[#071B36]/55 backdrop-blur-sm" onClick={() => !deleting && setConfirmModal({ open: false, ids: [], names: [] })} />
+          <div className="relative bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md mx-4 p-6 animate-fade-in">
             <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5 text-red-600" />
+              <div className="flex-shrink-0 w-11 h-11 bg-rose-100 rounded-2xl flex items-center justify-center">
+                <AlertTriangle className="w-5 h-5 text-rose-600" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-lg font-semibold text-slate-900">
+                <h3 className="font-display text-lg font-bold text-slate-900">
                   Delete {confirmModal.ids.length === 1 ? 'Client' : `${confirmModal.ids.length} Clients`}
                 </h3>
-                <p className="text-sm text-slate-500 mt-1">
-                  This will permanently delete {confirmModal.ids.length === 1 ? 'this client' : 'these clients'} and all associated records (personal details, passport, documents, invoices, remarks, etc.). This action cannot be undone.
+                <p className="text-sm text-slate-500 mt-1 leading-relaxed">
+                  This will permanently delete {confirmModal.ids.length === 1 ? 'this client' : 'these clients'} and all associated records (personal details, passport, documents, invoices, remarks). This action cannot be undone.
                 </p>
                 {confirmModal.names.length <= 5 && (
-                  <div className="mt-3 space-y-1">
+                  <div className="mt-3 space-y-1.5">
                     {confirmModal.names.map((name, i) => (
-                      <div key={i} className="text-sm font-medium text-slate-700 bg-slate-50 px-3 py-1.5 rounded-lg">
+                      <div key={i} className="text-xs font-semibold text-slate-700 bg-slate-50 border border-slate-200/70 px-3 py-2 rounded-xl">
                         {name}
                       </div>
                     ))}
@@ -303,14 +325,14 @@ export default function ClientList() {
               <button
                 onClick={() => setConfirmModal({ open: false, ids: [], names: [] })}
                 disabled={deleting}
-                className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirmDelete}
                 disabled={deleting}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors disabled:bg-red-400"
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors disabled:bg-rose-400 shadow-sm"
               >
                 {deleting ? (
                   <span className="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />

@@ -173,13 +173,15 @@ export default function SettingsPage() {
   const activeStaff = staff.filter(s => s.status !== 'pending');
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      <div className="mb-6 flex items-center justify-between">
+    <div className="p-5 sm:p-7 max-w-4xl mx-auto">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <SettingsIcon className="w-6 h-6 text-slate-500" />
+          <div className="w-10 h-10 rounded-xl bg-[#071B36] text-[#F6C23E] flex items-center justify-center shadow-sm">
+            <SettingsIcon className="w-5 h-5" />
+          </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Settings</h1>
-            <p className="text-slate-500 text-sm">Manage system categories and user approvals</p>
+            <h1 className="font-display text-2xl font-bold text-slate-900">System Settings</h1>
+            <p className="text-slate-500 text-sm">Manage case categories, staff approvals, and webmail SMTP</p>
           </div>
         </div>
 
@@ -187,15 +189,15 @@ export default function SettingsPage() {
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-400 font-medium">Your Role:</span>
             {isSuperAdmin ? (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold bg-purple-100 text-purple-700 px-2.5 py-1 rounded-full border border-purple-200">
-                <ShieldCheck className="w-3.5 h-3.5" /> Super Admin
+              <span className="inline-flex items-center gap-1 text-xs font-semibold bg-amber-50 text-amber-800 px-3 py-1 rounded-full border border-amber-300/70">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-600" /> Super Admin
               </span>
             ) : isAdminOrSuper ? (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full border border-blue-200">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold bg-sky-50 text-sky-800 px-3 py-1 rounded-full border border-sky-200">
                 <UserCheck className="w-3.5 h-3.5" /> Admin
               </span>
             ) : (
-              <span className="inline-flex items-center text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
+              <span className="inline-flex items-center text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">
                 Consultant
               </span>
             )}
@@ -204,22 +206,22 @@ export default function SettingsPage() {
       </div>
 
       {actionMsg && (
-        <div className={`mb-6 p-4 rounded-xl text-sm font-medium flex items-center gap-2 ${
+        <div className={`mb-6 p-4 rounded-2xl text-sm font-medium flex items-center gap-2 ${
           actionMsg.type === 'success'
             ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-            : 'bg-red-50 text-red-800 border border-red-200'
+            : 'bg-rose-50 text-rose-800 border border-rose-200'
         }`}>
-          {actionMsg.type === 'success' ? <Check className="w-4 h-4 text-emerald-600" /> : <AlertCircle className="w-4 h-4 text-red-600" />}
+          {actionMsg.type === 'success' ? <Check className="w-4 h-4 text-emerald-600" /> : <AlertCircle className="w-4 h-4 text-rose-600" />}
           {actionMsg.text}
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex gap-0 border-b border-slate-200 mb-6">
+      <div className="flex gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-card mb-6 overflow-x-auto">
         <button
           onClick={() => setActiveTab('categories')}
-          className={`px-5 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-            activeTab === 'categories' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+          className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap ${
+            activeTab === 'categories' ? 'bg-[#071B36] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
           Case Categories ({categories.length})
@@ -227,13 +229,13 @@ export default function SettingsPage() {
 
         <button
           onClick={() => setActiveTab('staff')}
-          className={`px-5 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-            activeTab === 'staff' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+          className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'staff' ? 'bg-[#071B36] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
           Staff & Approvals ({staff.length})
           {pendingStaff.length > 0 && (
-            <span className="bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+            <span className="bg-amber-500 text-[#071B36] text-[10px] font-bold px-1.5 py-0.5 rounded-full">
               {pendingStaff.length} pending
             </span>
           )}
@@ -241,38 +243,38 @@ export default function SettingsPage() {
 
         <button
           onClick={() => setActiveTab('email')}
-          className={`px-5 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-            activeTab === 'email' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-700'
+          className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 whitespace-nowrap ${
+            activeTab === 'email' ? 'bg-[#071B36] text-white shadow-sm' : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
           }`}
         >
-          <Mail className="w-4 h-4" /> Webmail SMTP
+          <Mail className={`w-3.5 h-3.5 ${activeTab === 'email' ? 'text-[#F6C23E]' : ''}`} /> Webmail SMTP
         </button>
       </div>
 
       {/* Categories */}
       {activeTab === 'categories' && (
         <div className="space-y-4">
-          <div className="bg-white rounded-xl border border-slate-200 p-5">
-            <h2 className="font-semibold text-slate-800 mb-4">Add Category</h2>
+          <div className="vigo-card p-5">
+            <h2 className="font-display font-semibold text-slate-900 mb-4">Add Category</h2>
             <div className="flex gap-3">
               <input
                 value={newCategory}
                 onChange={e => setNewCategory(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && addCategory()}
                 placeholder="e.g. Asylum, Student Visa, Work Permit..."
-                className="flex-1 border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700"
+                className="vigo-input flex-1"
               />
               <button
                 onClick={addCategory}
                 disabled={!newCategory.trim() || savingCat}
-                className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition-colors"
+                className="vigo-btn-primary text-sm px-4 py-2.5"
               >
-                <Plus className="w-4 h-4" /> Add
+                <Plus className="w-4 h-4 text-[#F6C23E]" /> Add
               </button>
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="vigo-card overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-100">
               <h2 className="font-semibold text-slate-800">Case Categories ({categories.length})</h2>
             </div>
@@ -392,7 +394,7 @@ export default function SettingsPage() {
             <div className="flex justify-end pt-2 border-t border-slate-100">
               <button
                 type="submit"
-                className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors shadow-sm"
+                className="vigo-btn-primary text-sm px-5 py-2.5"
               >
                 Save Email Settings
               </button>

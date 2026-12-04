@@ -79,7 +79,7 @@ export default function ClientPrint() {
   function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
       <div className="mb-6">
-        <h3 className="text-sm font-bold text-white bg-gray-800 px-3 py-1.5 mb-3 rounded">{title}</h3>
+        <h3 className="text-sm font-bold text-white bg-[#071B36] border-l-4 border-[#E5A91A] px-3 py-1.5 mb-3 rounded">{title}</h3>
         <div className="grid grid-cols-3 gap-x-6 gap-y-0">{children}</div>
       </div>
     );
@@ -97,23 +97,26 @@ export default function ClientPrint() {
       <div className="print:hidden mb-6 flex gap-3">
         <button
           onClick={() => window.print()}
-          className="bg-blue-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors"
+          className="vigo-btn-primary px-5 py-2 text-sm"
         >
           Print This Form
         </button>
-        <button onClick={() => window.close()} className="border border-gray-300 px-5 py-2 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors">
+        <button onClick={() => window.close()} className="border border-slate-300 px-5 py-2 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors">
           Close
         </button>
       </div>
 
       {/* Letterhead */}
-      <div className="border-b-2 border-gray-800 pb-4 mb-6 flex items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Vigo Immigration</h1>
-          <p className="text-sm text-gray-500">Case Management System</p>
+      <div className="border-b-2 border-[#071B36] pb-4 mb-6 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <img src="/vigo-logo.png" alt="Vigo Immigration" className="w-16 h-16 object-contain" />
+          <div>
+            <h1 className="font-display text-2xl font-bold text-[#071B36]">Vigo Immigration</h1>
+            <p className="text-sm text-amber-700 font-medium">Turning visa into visions</p>
+          </div>
         </div>
         <div className="text-right text-sm text-gray-600">
-          <p className="font-mono font-bold text-lg text-gray-800">{client.reg_no}</p>
+          <p className="font-mono font-bold text-lg text-[#071B36]">{client.reg_no}</p>
           <p>Registered: {formatDate(client.created_at)}</p>
           <p>Printed: {new Date().toLocaleDateString('en-IE')}</p>
         </div>

@@ -1,21 +1,21 @@
 import { ClientStatus, InvoiceStatus } from './types';
 
 export const STATUS_COLORS: Record<ClientStatus, string> = {
-  'New': 'bg-blue-100 text-blue-700',
-  'In Progress': 'bg-yellow-100 text-yellow-700',
-  'Pending Documents': 'bg-orange-100 text-orange-700',
-  'Submitted': 'bg-purple-100 text-purple-700',
-  'Approved': 'bg-green-100 text-green-700',
-  'Rejected': 'bg-red-100 text-red-700',
-  'Closed': 'bg-gray-100 text-gray-600',
+  'New': 'bg-sky-50 text-sky-700 border border-sky-200/80',
+  'In Progress': 'bg-amber-50 text-amber-700 border border-amber-200/80',
+  'Pending Documents': 'bg-orange-50 text-orange-700 border border-orange-200/80',
+  'Submitted': 'bg-indigo-50 text-indigo-700 border border-indigo-200/80',
+  'Approved': 'bg-emerald-50 text-emerald-700 border border-emerald-200/80',
+  'Rejected': 'bg-rose-50 text-rose-700 border border-rose-200/80',
+  'Closed': 'bg-slate-100 text-slate-600 border border-slate-200/80',
 };
 
 export const INVOICE_STATUS_COLORS: Record<InvoiceStatus, string> = {
-  'Draft': 'bg-gray-100 text-gray-600',
-  'Sent': 'bg-blue-100 text-blue-700',
-  'Paid': 'bg-green-100 text-green-700',
-  'Overdue': 'bg-red-100 text-red-700',
-  'Cancelled': 'bg-gray-100 text-gray-500',
+  'Draft': 'bg-slate-100 text-slate-600 border border-slate-200/80',
+  'Sent': 'bg-sky-50 text-sky-700 border border-sky-200/80',
+  'Paid': 'bg-emerald-50 text-emerald-700 border border-emerald-200/80',
+  'Overdue': 'bg-rose-50 text-rose-700 border border-rose-200/80',
+  'Cancelled': 'bg-slate-100 text-slate-400 border border-slate-200/60',
 };
 
 export const CLIENT_STATUSES: ClientStatus[] = [

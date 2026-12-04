@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,12 +6,17 @@
   * {
     box-sizing: border-box;
   }
-  
+
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    @apply text-slate-900 bg-slate-50;
+    background-color: #F4F7FB;
+    @apply text-slate-900;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   }
 
   ::-webkit-scrollbar {
@@ -24,10 +27,28 @@
     @apply bg-transparent;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-slate-300 rounded-full;
+    @apply bg-slate-300/80 rounded-full;
   }
   ::-webkit-scrollbar-thumb:hover {
     @apply bg-slate-400;
+  }
+}
+
+@layer components {
+  .vigo-card {
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-card transition-all duration-200;
+  }
+
+  .vigo-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#071B36] to-[#0E2E5C] hover:from-[#0B254A] hover:to-[#153E75] text-white font-semibold rounded-xl shadow-sm hover:shadow-md active:scale-[0.99] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .vigo-btn-gold {
+    @apply inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#D99B16] to-[#EAB308] hover:from-[#C58A0D] hover:to-[#D99B16] text-[#071B36] font-semibold rounded-xl shadow-sm hover:shadow-md active:scale-[0.99] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .vigo-input {
+    @apply w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-[#0E2E5C] transition-all;
   }
 }
 
@@ -37,5 +58,19 @@
   }
   .h-4\.5 {
     height: 1.125rem;
+  }
+  .animate-fade-in {
+    animation: fadeIn 0.25s ease-out both;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

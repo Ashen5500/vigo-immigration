@@ -229,43 +229,47 @@ export default function ClientNew() {
     navigate(`/clients/${cid}`);
   }
 
-  const inputClass = "w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-slate-700";
-  const labelClass = "block text-sm font-medium text-slate-700 mb-1.5";
+  const inputClass = "vigo-input";
+  const labelClass = "block text-xs font-semibold text-slate-700 mb-1.5";
 
   return (
-    <div className="p-6 max-w-3xl mx-auto">
+    <div className="p-5 sm:p-7 max-w-3xl mx-auto">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-8">
-        <button onClick={() => navigate('/clients')} className="text-slate-400 hover:text-slate-600">
+      <div className="flex items-center gap-3 mb-7">
+        <button onClick={() => navigate('/clients')} className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 shadow-card transition-colors">
           <ChevronLeft className="w-5 h-5" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Register New Client</h1>
-          <p className="text-slate-500 text-sm">Complete all sections</p>
+          <h1 className="font-display text-2xl font-bold text-slate-900">Register New Client</h1>
+          <p className="text-slate-500 text-sm">Complete all sections to open a new immigration case</p>
         </div>
       </div>
 
       {/* Step progress */}
-      <div className="flex items-center gap-0 mb-8 bg-white rounded-xl border border-slate-200 p-2">
+      <div className="vigo-card flex items-center gap-1.5 mb-7 p-2">
         {STEPS.map((label, i) => (
           <button
             key={label}
             onClick={() => setStep(i)}
-            className={`flex-1 flex flex-col items-center py-2 rounded-lg text-xs font-medium transition-colors ${
-              i === step ? 'bg-blue-600 text-white' : i < step ? 'text-green-600' : 'text-slate-400 hover:text-slate-600'
+            className={`flex-1 flex flex-col items-center py-2.5 px-2 rounded-xl text-xs font-semibold transition-all ${
+              i === step
+                ? 'bg-gradient-to-r from-[#071B36] to-[#0E2E5C] text-white shadow-sm'
+                : i < step
+                ? 'text-emerald-700 bg-emerald-50/70'
+                : 'text-slate-400 hover:text-slate-700 hover:bg-slate-50'
             }`}
           >
-            <span className={`w-5 h-5 rounded-full flex items-center justify-center text-xs mb-1 ${
-              i === step ? 'bg-white/20' : i < step ? 'bg-green-100' : 'bg-slate-100'
+            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs mb-1 font-bold ${
+              i === step ? 'bg-[#F6C23E] text-[#071B36]' : i < step ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'
             }`}>
               {i < step ? '✓' : i + 1}
             </span>
-            {label}
+            <span className="truncate">{label}</span>
           </button>
         ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-6">
+      <div className="vigo-card p-6 sm:p-7">
         {error && (
           <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3">{error}</div>
         )}
@@ -537,17 +541,17 @@ export default function ClientNew() {
         {step < STEPS.length - 1 ? (
           <button
             onClick={() => setStep(s => s + 1)}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors"
+            className="vigo-btn-primary text-sm px-5 py-2.5"
           >
-            Next <ChevronRight className="w-4 h-4" />
+            Next <ChevronRight className="w-4 h-4 text-[#F6C23E]" />
           </button>
         ) : (
           <button
             onClick={handleSave}
             disabled={saving}
-            className="flex items-center gap-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-colors"
+            className="vigo-btn-gold text-sm px-6 py-2.5"
           >
-            {saving ? <span className="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> : <Save className="w-4 h-4" />}
+            {saving ? <span className="inline-block w-4 h-4 border-2 border-[#071B36]/40 border-t-[#071B36] rounded-full animate-spin" /> : <Save className="w-4 h-4" />}
             Save Client
           </button>
         )}

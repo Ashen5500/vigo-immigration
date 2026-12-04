@@ -63,24 +63,24 @@ export default function InvoiceDetail() {
     <div className="p-6 max-w-4xl mx-auto">
       {/* Toolbar */}
       <div className="flex items-center gap-3 mb-6 print:hidden">
-        <button onClick={() => navigate('/invoices')} className="text-slate-400 hover:text-slate-600">
+        <button onClick={() => navigate('/invoices')} className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 shadow-card transition-colors">
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-xl font-bold text-slate-900 flex-1">Invoice {invoice.invoice_no}</h1>
-        <button onClick={printInvoice} className="flex items-center gap-2 border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium px-3 py-2 rounded-lg transition-colors">
+        <h1 className="font-display text-xl font-bold text-slate-900 flex-1">Invoice {invoice.invoice_no}</h1>
+        <button onClick={printInvoice} className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-3.5 py-2 rounded-xl shadow-card transition-colors">
           <Printer className="w-4 h-4" /> Print
         </button>
         {!editing ? (
-          <button onClick={startEdit} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition-colors">
-            <Edit2 className="w-4 h-4" /> Edit
+          <button onClick={startEdit} className="vigo-btn-primary text-sm px-4 py-2">
+            <Edit2 className="w-4 h-4 text-[#F6C23E]" /> Edit
           </button>
         ) : (
           <>
-            <button onClick={() => setEditing(false)} className="flex items-center gap-2 border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium px-3 py-2 rounded-lg transition-colors">
+            <button onClick={() => setEditing(false)} className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors">
               <X className="w-4 h-4" /> Cancel
             </button>
-            <button onClick={saveEdit} disabled={saving} className="flex items-center gap-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white text-sm font-medium px-3 py-2 rounded-lg transition-colors">
-              {saving ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> : <Save className="w-4 h-4" />}
+            <button onClick={saveEdit} disabled={saving} className="vigo-btn-gold text-sm px-4 py-2">
+              {saving ? <span className="w-4 h-4 border-2 border-[#071B36]/40 border-t-[#071B36] rounded-full animate-spin inline-block" /> : <Save className="w-4 h-4" />}
               Save
             </button>
           </>
@@ -88,16 +88,19 @@ export default function InvoiceDetail() {
       </div>
 
       {/* Invoice document */}
-      <div className="bg-white rounded-xl border border-slate-200 p-8 print:border-0 print:rounded-none print:p-0">
+      <div className="vigo-card p-8 print:border-0 print:rounded-none print:shadow-none print:p-0">
         {/* Header */}
-        <div className="flex items-start justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900">Vigo Immigration</h1>
-            <p className="text-slate-500 text-sm mt-1">Immigration & Visa Services</p>
+        <div className="flex items-center justify-between pb-6 mb-8 border-b-2 border-[#071B36]">
+          <div className="flex items-center gap-4">
+            <img src="/vigo-logo.png" alt="Vigo Immigration" className="w-16 h-16 object-contain" />
+            <div>
+              <h1 className="font-display text-2xl font-bold text-[#071B36]">Vigo Immigration</h1>
+              <p className="text-amber-700 text-xs font-semibold mt-0.5">Turning visa into visions</p>
+            </div>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-bold text-slate-900">INVOICE</p>
-            <p className="font-mono text-sm text-slate-600 mt-1">{invoice.invoice_no}</p>
+            <p className="font-display text-2xl font-bold text-[#071B36] tracking-tight">INVOICE</p>
+            <p className="font-mono text-sm font-semibold text-slate-600 mt-1">{invoice.invoice_no}</p>
           </div>
         </div>
 

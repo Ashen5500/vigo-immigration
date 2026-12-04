@@ -83,27 +83,27 @@ export default function InvoiceNew() {
     navigate(`/invoices/${invoice.id}`);
   }
 
-  const inp = "w-full border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700";
+  const inp = "vigo-input";
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      <div className="flex items-center gap-3 mb-8">
-        <button onClick={() => navigate('/invoices')} className="text-slate-400 hover:text-slate-600">
+    <div className="p-5 sm:p-7 max-w-4xl mx-auto">
+      <div className="flex items-center gap-3 mb-7">
+        <button onClick={() => navigate('/invoices')} className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 shadow-card transition-colors">
           <ChevronLeft className="w-5 h-5" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">New Invoice</h1>
+          <h1 className="font-display text-2xl font-bold text-slate-900">New Invoice</h1>
           <p className="text-slate-500 text-sm">Invoice number will be auto-assigned</p>
         </div>
       </div>
 
-      {error && <div className="mb-4 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-4 py-3">{error}</div>}
+      {error && <div className="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl px-4 py-3">{error}</div>}
 
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Main */}
         <div className="lg:col-span-2 space-y-5">
           {/* Header */}
-          <div className="bg-white rounded-xl border border-slate-200 p-5">
+          <div className="vigo-card p-5">
             <h2 className="font-semibold text-slate-800 mb-4">Invoice Details</h2>
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2">
@@ -206,9 +206,9 @@ export default function InvoiceNew() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white text-sm font-medium py-2.5 rounded-lg transition-colors mt-6"
+              className="w-full vigo-btn-primary text-sm py-3 mt-6"
             >
-              {saving ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> : <Save className="w-4 h-4" />}
+              {saving ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> : <Save className="w-4 h-4 text-[#F6C23E]" />}
               Create Invoice
             </button>
           </div>

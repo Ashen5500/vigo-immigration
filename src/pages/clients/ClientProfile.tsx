@@ -223,8 +223,8 @@ export default function ClientProfile() {
   if (!client) return <div className="p-6 text-slate-400 text-sm">Client not found.</div>;
 
   const clientName = pd ? `${pd.first_name} ${pd.last_name}` : 'Unknown Client';
-  const inp = "w-full border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-700";
-  const lbl = "block text-xs font-medium text-slate-500 mb-1";
+  const inp = "vigo-input py-2";
+  const lbl = "block text-xs font-semibold text-slate-500 mb-1";
 
   const TABS: { key: Tab; label: string; icon: React.ElementType }[] = [
     { key: 'personal', label: 'Personal', icon: User },
@@ -236,22 +236,22 @@ export default function ClientProfile() {
   ];
 
   return (
-    <div className="p-6 max-w-5xl mx-auto">
+    <div className="p-5 sm:p-7 max-w-5xl mx-auto">
       {/* Header */}
-      <div className="flex items-start justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/clients')} className="text-slate-400 hover:text-slate-600">
+      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+        <div className="flex items-center gap-3.5">
+          <button onClick={() => navigate('/clients')} className="p-2 rounded-xl bg-white border border-slate-200 text-slate-500 hover:text-slate-800 shadow-card transition-colors">
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-xl font-bold text-slate-900">{clientName}</h1>
-              <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${STATUS_COLORS[client.status]}`}>{client.status}</span>
+            <div className="flex items-center gap-3 flex-wrap">
+              <h1 className="font-display text-2xl font-bold text-slate-900">{clientName}</h1>
+              <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${STATUS_COLORS[client.status]}`}>{client.status}</span>
             </div>
             <div className="flex items-center gap-3 mt-1">
-              <span className="font-mono text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded">{client.reg_no}</span>
+              <span className="font-mono text-xs bg-slate-100 text-slate-700 font-medium px-2.5 py-0.5 rounded-lg border border-slate-200/60">{client.reg_no}</span>
               {(client as any).categories?.name && (
-                <span className="text-xs text-slate-500">{(client as any).categories.name}</span>
+                <span className="text-xs font-medium text-slate-500">{(client as any).categories.name}</span>
               )}
             </div>
           </div>
@@ -260,22 +260,22 @@ export default function ClientProfile() {
           <Link
             to={`/clients/${id}/print`}
             target="_blank"
-            className="flex items-center gap-2 border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium px-3 py-2 rounded-lg transition-colors"
+            className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-3.5 py-2 rounded-xl shadow-card transition-colors"
           >
-            <Printer className="w-4 h-4" /> Print
+            <Printer className="w-4 h-4" /> Print Form
           </Link>
           {!editing ? (
-            <button onClick={startEdit} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-2 rounded-lg transition-colors">
-              <Edit2 className="w-4 h-4" /> Edit
+            <button onClick={startEdit} className="vigo-btn-primary text-sm px-4 py-2">
+              <Edit2 className="w-4 h-4 text-[#F6C23E]" /> Edit
             </button>
           ) : (
             <>
-              <button onClick={cancelEdit} className="flex items-center gap-2 border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-medium px-3 py-2 rounded-lg transition-colors">
+              <button onClick={cancelEdit} className="inline-flex items-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold px-3.5 py-2 rounded-xl transition-colors">
                 <X className="w-4 h-4" /> Cancel
               </button>
-              <button onClick={saveEdit} disabled={saving} className="flex items-center gap-2 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white text-sm font-medium px-3 py-2 rounded-lg transition-colors">
-                {saving ? <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin inline-block" /> : <Save className="w-4 h-4" />}
-                Save
+              <button onClick={saveEdit} disabled={saving} className="vigo-btn-gold text-sm px-4 py-2">
+                {saving ? <span className="w-4 h-4 border-2 border-[#071B36]/40 border-t-[#071B36] rounded-full animate-spin inline-block" /> : <Save className="w-4 h-4" />}
+                Save Changes
               </button>
             </>
           )}
@@ -283,7 +283,7 @@ export default function ClientProfile() {
       </div>
 
       {/* Case meta bar */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 mb-5 flex flex-wrap gap-6 text-sm">
+      <div className="vigo-card p-4 mb-5 flex flex-wrap gap-6 text-sm">
         <div>
           <p className="text-xs text-slate-400 mb-0.5">Assigned To</p>
           {editing ? (
@@ -339,18 +339,18 @@ export default function ClientProfile() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-0 border-b border-slate-200 mb-5 overflow-x-auto">
+      <div className="flex gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-card mb-5 overflow-x-auto">
         {TABS.map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
+            className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold whitespace-nowrap rounded-xl transition-all ${
               tab === key
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                ? 'bg-[#071B36] text-white shadow-sm'
+                : 'text-slate-500 hover:text-slate-800 hover:bg-slate-50'
             }`}
           >
-            <Icon className="w-3.5 h-3.5" />
+            <Icon className={`w-3.5 h-3.5 ${tab === key ? 'text-[#F6C23E]' : ''}`} />
             {label}
           </button>
         ))}
